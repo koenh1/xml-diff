@@ -1,0 +1,22 @@
+<x>
+ <p id="1">test</p>
+ <p id="2">test2<child added="1">test2child</child></p>
+ <p id="3" b="1">test3</p>
+ <x>
+ <p id="1">test</p>
+ <p id="2">test2<child added="1">test2child</child></p>
+ <p id="3" b="1">test3</p>
+ <x>
+ <p id="1">test</p>
+ <p id="2">test2<child added="1">test2child</child></p>
+ <p id="3" b="1">test3</p>
+ <p id="4"><child>child4<child>child5</child></child></p>
+ <p id="24b"><child>added long text with nested element<br/>added long text with nested element long text with nested element more text>added long text with nested element<br/>added long text with nested element long text with nested element more text
+ &gt;added long text with nested element<br/>added long text with nested element long text with nested element more text
+ &gt;added long text with nested element<br/>added long text with nested element long text with nested element more text
+ </child></p>
+</x>
+ <p id="4"><child>child4<child>child5</child></child></p>
+</x>
+ <p id="4"><child>child4<child>child5</child></child></p>
+</x>

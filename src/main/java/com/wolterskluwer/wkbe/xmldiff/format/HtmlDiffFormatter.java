@@ -523,7 +523,7 @@ public class HtmlDiffFormatter {
             + ".panels-header>div:first-child { border-right:1px solid #313244; }\n"
             + ".diff-body { }\n"
             + ".row { display:flex; width:100%; }\n"
-            + ".cell { flex:1; min-width:0; padding:1px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.5; }\n"
+            + ".cell { flex:1; min-width:0; padding:1px 8px; white-space:pre; overflow-x:auto; line-height:1.5; }\n"
             + ".cell.left { border-right:1px solid #313244; }\n"
             + ".row:hover .cell { background:rgba(205,214,244,0.03); }\n"
             + ".children { margin-left:1em; }\n"

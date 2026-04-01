@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XML Diff</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Menlo','Monaco','Courier New',monospace; font-size:13px; background:#1e1e2e; color:#cdd6f4; }
+.header { background:#181825; padding:12px 20px; border-bottom:1px solid #313244; }
+.header h1 { font-size:16px; font-weight:600; }
+.panels-header { display:flex; width:100%; }
+.panels-header>div { flex:1; font-weight:600; color:#a6adc8; padding:8px 16px; background:#181825; border-bottom:1px solid #313244; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; }
+.panels-header>div:first-child { border-right:1px solid #313244; }
+.diff-body { }
+.row { display:flex; width:100%; }
+.cell { flex:1; min-width:0; padding:1px 8px; white-space:pre; overflow-x:auto; line-height:1.5; }
+.cell.left { border-right:1px solid #313244; }
+.row:hover .cell { background:rgba(205,214,244,0.03); }
+.children { margin-left:1em; }
+.punc { color:#6c7086; }
+.ename { color:#89b4fa; }
+.aname { color:#cba6f7; }
+.aval { color:#fab387; font-weight:600; }
+.tval { color:#cdd6f4; font-weight:600; }
+.toggle { cursor:pointer; display:inline-block; width:1em; text-align:center; color:#6c7086; user-select:none; font-size:10px; }
+.toggle:hover { color:#cdd6f4; }
+.leaf { display:inline-block; width:1em; text-align:center; color:#313244; font-size:8px; }
+.diff-ins { background:rgba(166,227,161,0.12); }
+.diff-ins .ename, .diff-ins .aname { color:#a6e3a1; }
+.diff-ins .aval, .diff-ins .tval { color:#a6e3a1; }
+.diff-ins .punc { color:rgba(166,227,161,0.6); }
+.diff-del { background:rgba(243,139,168,0.12); text-decoration:line-through; text-decoration-color:rgba(243,139,168,0.4); }
+.diff-del .ename, .diff-del .aname { color:#f38ba8; }
+.diff-del .aval, .diff-del .tval { color:#f38ba8; }
+.diff-del .punc { color:rgba(243,139,168,0.5); }
+.diff-chg { background:rgba(249,226,175,0.08); }
+.diff-chg .ename, .diff-chg .aname { color:#f9e2af; }
+.diff-chg .aval, .diff-chg .tval { color:#f9e2af; }
+.diff-chg .punc { color:rgba(249,226,175,0.5); }
+.collapsed { display:none; }
+</style>
+</head>
+<body>
+<div class="header"><h1>XML Diff</h1></div>
+<div class="panels-header"><div style="border-right:1px solid #313244">Original</div><div>Modified</div></div>
+<div class="diff-body">
+<div class="row"><div class="cell left"><span class="toggle" data-gid="1">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">x</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="1">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">x</span><span class="punc">&gt;</span></div></div>
+<div class="children          " id="g1">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span><span class="diff-del"> <span class="aname">removed</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span><span class="punc">&gt;</span><span class="tval">test</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="2">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">2</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="2">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">2</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div></div>
+<div class="children          " id="g2">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="tval">test2</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="tval">test2</span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">test2child</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="diff-ins"> <span class="aname">added</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span><span class="punc">&gt;</span><span class="tval">test2child</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span><span class="diff-chg"> <span class="aname">a</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">3</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test3</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span><span class="diff-chg"> <span class="aname">b</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">3</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test3</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="3">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">x</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="3">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">x</span><span class="punc">&gt;</span></div></div>
+<div class="children          " id="g3">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span><span class="diff-del"> <span class="aname">removed</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span><span class="punc">&gt;</span><span class="tval">test</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="4">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">2</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="4">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">2</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div></div>
+<div class="children          " id="g4">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="tval">test2</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="tval">test2</span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">test2child</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="diff-ins"> <span class="aname">added</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span><span class="punc">&gt;</span><span class="tval">test2child</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span><span class="diff-chg"> <span class="aname">a</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">3</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test3</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span><span class="diff-chg"> <span class="aname">b</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">3</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test3</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="5">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">x</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="5">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">x</span><span class="punc">&gt;</span></div></div>
+<div class="children          " id="g5">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span><span class="diff-del"> <span class="aname">removed</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span><span class="punc">&gt;</span><span class="tval">test</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="6">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">2</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="6">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">2</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div></div>
+<div class="children          " id="g6">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="tval">test2</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="tval">test2</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="7">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="7">&#x25BC;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="diff-ins"> <span class="aname">added</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span><span class="punc">&gt;</span></div></div>
+<div class="children          " id="g7">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="diff-chg"><span class="tval">removed long text with nested element</span></span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-chg"><span class="tval">test2child</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="diff-del"><span class="punc">&lt;</span><span class="ename">br</span></span><span class="diff-del"><span class="punc">/&gt;</span></span></div><div class="cell right"><span class="leaf">&#x2022;</span> </div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="diff-del"><span class="tval">long text with nested element long text with nested element more text</span></span></div><div class="cell right"><span class="leaf">&#x2022;</span> &nbsp;</div></div>
+</div>
+<div class="row"><div class="cell left"><span class="diff-chg"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></span></div><div class="cell right"><span class="diff-chg"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="diff-del"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></span></div><div class="cell right"></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span><span class="diff-chg"> <span class="aname">a</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">3</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test3</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">p</span><span class="diff-chg"> <span class="aname">b</span><span class="punc">=&quot;</span><span class="aval">1</span><span class="punc">&quot;</span></span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">3</span><span class="punc">&quot;</span><span class="punc">&gt;</span><span class="tval">test3</span><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="8">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">4</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="8">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">4</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div></div>
+<div class="children collapsed" id="g8">
+<div class="row"><div class="cell left"><span class="toggle" data-gid="9">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="9">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+<div class="children collapsed" id="g9">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="tval">child4</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="tval">child4</span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">child5</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">child5</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="10">&#x25BC;</span> &nbsp;</div><div class="cell right"><span class="toggle" data-gid="10">&#x25BC;</span> <span class="diff-ins"><span class="punc">&lt;</span><span class="ename">p</span><span class="diff-ins"> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">24b</span><span class="punc">&quot;</span></span><span class="punc">&gt;</span></span></div></div>
+<div class="children          " id="g10">
+<div class="row"><div class="cell left"><span class="toggle" data-gid="11">&#x25BC;</span> &nbsp;</div><div class="cell right"><span class="toggle" data-gid="11">&#x25BC;</span> <span class="diff-ins"><span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></span></div></div>
+<div class="children          " id="g11">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> &nbsp;</div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="tval">added long text with nested element</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> </div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="punc">&lt;</span><span class="ename">br</span></span><span class="diff-ins"><span class="punc">/&gt;</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> &nbsp;</div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="tval">added long text with nested element long text with nested element more text&gt;added long text with nested element</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="diff-chg"><span class="punc">&lt;</span><span class="ename">p</span></span><span class="diff-chg"><span class="punc">/&gt;</span></span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-chg"><span class="punc">&lt;</span><span class="ename">br</span></span><span class="diff-chg"><span class="punc">/&gt;</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> &nbsp;</div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="tval">added long text with nested element long text with nested element more text
+ &gt;added long text with nested element</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> </div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="punc">&lt;</span><span class="ename">br</span></span><span class="diff-ins"><span class="punc">/&gt;</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> &nbsp;</div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="tval">added long text with nested element long text with nested element more text
+ &gt;added long text with nested element</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> </div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="punc">&lt;</span><span class="ename">br</span></span><span class="diff-ins"><span class="punc">/&gt;</span></span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> &nbsp;</div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="diff-ins"><span class="tval">added long text with nested element long text with nested element more text
+ </span></span></div></div>
+</div>
+<div class="row"><div class="cell left"></div><div class="cell right"><span class="diff-ins"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></span></div></div>
+</div>
+<div class="row"><div class="cell left"></div><div class="cell right"><span class="diff-ins"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></span></div></div>
+</div>
+<div class="row"><div class="cell left"></div><div class="cell right"><span class="diff-ins"><span class="punc">&lt;/</span><span class="ename">x</span><span class="punc">&gt;</span></span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="12">&#x25B6;</span> &nbsp; <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">4</span><span class="punc">&quot;</span></div><div class="cell right"><span class="toggle" data-gid="12">&#x25B6;</span> <span class="diff-ins"><span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">4</span><span class="punc">&quot;</span><span class="punc">&gt;</span></span></div></div>
+<div class="children collapsed" id="g12">
+<div class="row"><div class="cell left"><span class="toggle" data-gid="13">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="13">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+<div class="children collapsed" id="g13">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="tval">child4</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="tval">child4</span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">child5</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">child5</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">x</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">x</span><span class="punc">&gt;</span></div></div>
+<div class="row"><div class="cell left"><span class="toggle" data-gid="14">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">4</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="14">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">p</span> <span class="aname">id</span><span class="punc">=&quot;</span><span class="aval">4</span><span class="punc">&quot;</span><span class="punc">&gt;</span></div></div>
+<div class="children collapsed" id="g14">
+<div class="row"><div class="cell left"><span class="toggle" data-gid="15">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="toggle" data-gid="15">&#x25B6;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+<div class="children collapsed" id="g15">
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="tval">child4</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="tval">child4</span></div></div>
+<div class="row"><div class="cell left"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">child5</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="leaf">&#x2022;</span> <span class="punc">&lt;</span><span class="ename">child</span><span class="punc">&gt;</span><span class="tval">child5</span><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">child</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">p</span><span class="punc">&gt;</span></div></div>
+</div>
+<div class="row"><div class="cell left"><span class="punc">&lt;/</span><span class="ename">x</span><span class="punc">&gt;</span></div><div class="cell right"><span class="punc">&lt;/</span><span class="ename">x</span><span class="punc">&gt;</span></div></div>
+</div>
+<script>
+function toggle(id){
+  var el=document.getElementById('g'+id);
+  if(!el)return;
+  var collapsed=el.classList.toggle('collapsed');
+  var arrow=collapsed?'\u25B6':'\u25BC';
+  var row=el.previousElementSibling;
+  if(row){row.querySelectorAll('.toggle[data-gid]').forEach(function(t){t.innerHTML=arrow;});}
+}
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('toggle')){
+    var gid=e.target.getAttribute('data-gid');
+    if(gid)toggle(parseInt(gid));
+  }
+});
+</script>
+</body>
+</html>
